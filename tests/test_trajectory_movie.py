@@ -205,6 +205,19 @@ def test_frame_label_stays_put_and_fits():
     plt.close("all")
 
 
+def test_time_only_label_and_extended_colorbar():
+    """cycle_label=False leaves the image time alone on every frame, cycle or image only; color_extend reaches the
+    parcel colorbar."""
+    times, fi, xloc, yloc = moving_parcels(nt=5, ntrac=1, dt=60.0, u=20.0)
+    movie = animate_trajectories(np.zeros((5, 41, 41)), X, Y, xloc, yloc, fi, times=times, color="speed", clim=(0, 10),
+                                 color_extend="max", cycle_label=False)
+    labels = [movie.draw(i)[-1].get_text() for i in range(len(movie.schedule))]
+    assert {j is None for _, j, _ in movie.schedule} == {True, False}
+    assert labels == [f"2020-01-01 00:0{m}:00 UTC" for m in range(5)]
+    assert movie.mappable.colorbar.extend == "max"
+    plt.close("all")
+
+
 def test_head_color_from_the_image_where_the_parcel_starts():
     """head_color="image" fills every parcel, all through its cycle, with the image color under its first position; the
     trails keep `color`."""
@@ -261,3 +274,27 @@ def test_cli_rejects_an_unknown_colormap(tmp_path):
     result = subprocess.run([sys.executable, str(SCRIPTS_DIR / "31_animate_trajectories.py"), str(tmp_path / "none.nc"),
                              "--image_cmap", "no_such_map"], capture_output=True, text=True)
     assert result.returncode == 2 and "unknown colormap 'no_such_map'" in result.stderr
+
+
+@pytest.mark.parametrize("seeds", [["--xgran=-6:6", "--ygran=-6:6", "--xint", "2", "--yint", "2"],
+                                   ["--polar", "--rgran", "2:6", "--rint", "2", "--nath", "12"]], ids=["cartesian", "polar"])
+def test_cli_amv_speed_on_a_raw_image_without_its_colorbar(tmp_path, seeds):
+    """Parcels colored by the AMV speed on part of a colormap, a raw image without its colorbar, a time-only frame label
+    and panel titles without the parcel spacing."""
+    frames = make_uniform_advection_frames(6, 81, 81, 0.25, 0.25, -10.0, -10.0, 150.0, 10.0, 5.0)
+    ofn = run_tracking(tmp_path, frames, "Z", ["--ns", "9", "--ntrac", "1", "--Sth0", "0.5", "--Sth1", "0.5", "--Cth", "0",
+                                                "--Vs", "25", "--Vd", "0", "--vlim", "0", "--traj_int", "1", "--revrot", "0.0", *seeds])
+    movie = tmp_path / "movie.gif"
+    result = subprocess.run([sys.executable, str(SCRIPTS_DIR / "31_animate_trajectories.py"), str(ofn), "-o", str(movie),
+                             "--raw", "--no_image_colorbar", "--color", "amv_speed", "--cmap", "viridis", "--cmap_range", "0.25", "1",
+                             "--clim", "0", "20", "--color_extend", "max", "--color_label", "Wind speed (m/s)", "--title", "",
+                             "--no_cycle_label", "--no_spacing", "--titles", "Inner core", "--stride", "1", "--dpi", "40"],
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert Image.open(movie).n_frames == frames.sizes["t"]
+
+
+def test_cli_rejects_a_bad_cmap_range(tmp_path):
+    result = subprocess.run([sys.executable, str(SCRIPTS_DIR / "31_animate_trajectories.py"), str(tmp_path / "none.nc"),
+                             "--cmap_range", "0.8", "0.2"], capture_output=True, text=True)
+    assert result.returncode == 2 and "--cmap_range needs 0 <= LO < HI <= 1" in result.stderr

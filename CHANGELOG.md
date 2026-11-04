@@ -30,6 +30,15 @@
   openTCAMV (numpy + matplotlib only; scipy for its `local_contrast` helper),
   so the file can be copied into other projects and fed any tracker's
   trajectories; `match_frames` maps trajectory step times onto image indices.
+  Parcel colors: `--color amv_speed` colors by the AMV's own speed
+  (|(vx, vy)|, or |(vr, vt)| under `--polar`; with `--revrot` the restored
+  velocity, which `speed`'s start-to-end chord underestimates on curved
+  trajectories), on any colormap (`--cmap`, part of it with `--cmap_range`),
+  with `--color_label` and arrow ends (`--color_extend`; `color_extend` in
+  `animate_trajectories`). `--no_image_colorbar` shows a `--raw` image
+  without its colorbar, `--no_cycle_label` (`cycle_label=False`) leaves the
+  frame label at the title and the image time, and `--no_spacing` drops
+  "parcels every N km" from the panel titles.
 
 ### Fixed
 

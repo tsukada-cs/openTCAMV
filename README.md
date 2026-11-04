@@ -330,7 +330,7 @@ The image is shown standardized on a gray scale (median removed, spread normaliz
 #### Usage
 **Basic usage**
 ```bash
-$ python 31_animate_trajectories.py ifn [--image image] [--varname varname] [-o ofn] [-s start] [-e end] [--omega omega] [--xlim xmin xmax] [--ylim ymin ymax] [--stride stride] [--checker] [--zoom cx cy half] [--zoom_stride zoom_stride] [--zoom_checker] [--titles titles ...] [--corotate corotate] [--color color] [--clim cmin cmax] [--head_color head_color] [--size_scale size_scale] [--linewidth linewidth] [--tail_width tail_width] [--log] [--contrast contrast] [--contrast_fwhm contrast_fwhm] [--raw] [--image_cmap image_cmap] [--image_label image_label] [--vlim vmin vmax] [--zoom_vlim vmin vmax] [--rings rings ...] [--rest rest] [--fps fps] [--dpi dpi] [--max_frames max_frames] [--title title]
+$ python 31_animate_trajectories.py ifn [--image image] [--varname varname] [-o ofn] [-s start] [-e end] [--omega omega] [--xlim xmin xmax] [--ylim ymin ymax] [--stride stride] [--checker] [--zoom cx cy half] [--zoom_stride zoom_stride] [--zoom_checker] [--titles titles ...] [--corotate corotate] [--color color] [--clim cmin cmax] [--cmap cmap] [--cmap_range lo hi] [--color_label color_label] [--color_extend {neither,min,max,both}] [--head_color head_color] [--size_scale size_scale] [--linewidth linewidth] [--tail_width tail_width] [--log] [--contrast contrast] [--contrast_fwhm contrast_fwhm] [--raw] [--image_cmap image_cmap] [--image_label image_label] [--no_image_colorbar] [--vlim vmin vmax] [--zoom_vlim vmin vmax] [--rings rings ...] [--rest rest] [--fps fps] [--dpi dpi] [--max_frames max_frames] [--title title] [--no_cycle_label] [--no_spacing]
 ```
 **Example** (the tutorial sample: the whole domain plus a zoom on the eye)
 ```bash
@@ -343,6 +343,10 @@ $ python 31_animate_trajectories.py ../sample/2017_Lan_ns7_nt1.nc --log --contra
 **Example** (AMVs tracked in an infrared band: the brightness temperature in batlow, the eye panel on a narrower scale)
 ```bash
 $ python 31_animate_trajectories.py AMVs_B13.nc --raw --image_cmap batlow_r --vlim 190 300 --zoom_vlim 280 300 --image_label "Brightness temperature (K)" --zoom 0 0 15 --titles "Inner core" "Eye"
+```
+**Example** (visible reflectance as it is, 0-115 %, with no image colorbar; parcels colored by the AMV speed on the brighter three quarters of batlow, one colorbar; the image time alone as the frame label)
+```bash
+$ python 31_animate_trajectories.py AMVs_B03.nc --raw --vlim 0 115 --no_image_colorbar --color amv_speed --cmap batlow --cmap_range 0.25 1 --clim 0 40 --color_extend max --color_label "Storm-relative wind speed (m/s)" --title "" --no_cycle_label --no_spacing --titles "~1 min" --xlim -50 50 --ylim -50 50 --stride 3 --size_scale 0.8 --rings 20 40
 ```
 
 #### Command line arguments
@@ -363,8 +367,12 @@ $ python 31_animate_trajectories.py AMVs_B13.nc --raw --image_cmap batlow_r --vl
 | --zoom_checker   | bool     |                                        | `--checker` of the zoom panels                                                                                      |
 | --titles         | str ...  |                                        | panel titles: the main panel's, then the zoom panels'                                                               |
 | --corotate       | float    | 0.0                                    | draw each cycle in a frame rotating counterclockwise at this angular velocity about the center (rad/s; 0 = storm-centered) |
-| --color          | str      | yellow                                 | parcel color, or `speed` to color by the AMV speed (storm-relative, or relative to the `--corotate` frame)          |
-| --clim           | float x2 | 0 and the 98th percentile              | speed range of `--color speed` (m/s)                                                                                |
+| --color          | str      | yellow                                 | parcel color; `speed` to color by each trajectory's start-to-end speed (storm-relative, or relative to the `--corotate` frame); or `amv_speed` by the speed of the AMV itself, \|(vx, vy)\| (\|(vr, vt)\| under `--polar`), storm-relative even under `--corotate` -- with `--revrot` the restored velocity, which the start-to-end chord of a curved trajectory underestimates |
+| --clim           | float x2 | 0 and the 98th percentile              | speed range of `--color speed` or `amv_speed` (m/s)                                                                 |
+| --cmap           | str      | plasma                                 | colormap of `--color speed` or `amv_speed`: a matplotlib name, or a Scientific colour map of Crameri such as `batlow` (needs cmcrameri) |
+| --cmap_range     | float x2 |                                        | use only this part of `--cmap` (fractions 0-1), e.g. `0.25 1` to drop its darkest quarter                          |
+| --color_label    | str      | `Speed (m s^-1)`                       | label of the parcel colorbar (`in the co-rotating frame` is added for `--color speed` under `--corotate`)           |
+| --color_extend   | str      | neither                                | arrow ends on the parcel colorbar for speeds outside `--clim`: `neither`, `min`, `max` or `both`                    |
 | --head_color     | str      | `--color`                              | fill of the parcel dots: a color, or `image` for the image color where the parcel first appears (the trails keep `--color`) |
 | --size_scale     | float    | 1.0                                    | scale of the parcel dots' diameter (their area scales by its square)                                                |
 | --linewidth      | float    | 2.2                                    | trail width at the parcel (pt; 0.75x in the main panel when zoom panels are added)                                  |
@@ -375,6 +383,7 @@ $ python 31_animate_trajectories.py AMVs_B13.nc --raw --image_cmap batlow_r --vl
 | --raw            | bool     |                                        | show the image values themselves on a colorbar (e.g. brightness temperature) instead of standardizing them         |
 | --image_cmap     | str      | gray                                   | colormap of the image: a matplotlib name, or a Scientific colour map of Crameri such as `batlow` (needs cmcrameri) |
 | --image_label    | str      | the variable's `long_name` and `units` | label of the `--raw` colorbar                                                                                       |
+| --no_image_colorbar | bool  |                                        | under `--raw`, draw no colorbar for the image (it stays on the `--vlim` scale)                                      |
 | --vlim           | float x2 | -2.4 2.4, or under `--raw` the first image's range over the main panel | color limits of the image: of the standardized image, or in the image's units under `--raw` |
 | --zoom_vlim      | float x2 | `--vlim`                               | `--vlim` of the zoom panels, each then with its own colorbar under `--raw`                                          |
 | --rings          | float ...|                                        | radii of range rings about the center (km)                                                                          |
@@ -383,6 +392,8 @@ $ python 31_animate_trajectories.py AMVs_B13.nc --raw --image_cmap batlow_r --vl
 | --dpi            | float    | 110                                    | movie resolution                                                                                                    |
 | --max_frames     | int      |                                        | only the first N movie frames (quick test)                                                                          |
 | --title          | str      | the image's `name` attribute + variable | frame-label prefix                                                                                                 |
+| --no_cycle_label | bool     |                                        | leave the cycle state (AMV time and tracking frame) out of the frame label; with `--title ""` it is the image time alone |
+| --no_spacing     | bool     |                                        | leave the parcel spacing (`parcels every N km`) out of the panel titles                                             |
 
 #### Using `trajectory_movie.py` in your own code
 `opentcamv/trajectory_movie.py` imports nothing from openTCAMV: copy that one file next to your scripts and it works with any tracker's output, given numpy and matplotlib (scipy only for its `local_contrast` helper).

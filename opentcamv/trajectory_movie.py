@@ -124,9 +124,9 @@ def local_contrast(frame, dx: float, fwhm: float = 8.0, fraction: float = 0.5, l
 
 def animate_trajectories(
     images, x, y, xloc, yloc, frame_index, *, times=None, valid=None, panels=None, stride=1, checker=False,
-    color="yellow", cmap="plasma", clim=None, color_label=None, head_color=None, linewidth=2.0, tail_width=0.1, size=14.0,
-    omega=0.0, center=None, ref_step=None, rings=(), image_transform=None, standardize=True, vlim=None,
-    image_cmap="gray", image_label=None, rest=1, regular_tol=0.25, title="", axes=None,
+    color="yellow", cmap="plasma", clim=None, color_label=None, color_extend="neither", head_color=None, linewidth=2.0,
+    tail_width=0.1, size=14.0, omega=0.0, center=None, ref_step=None, rings=(), image_transform=None, standardize=True,
+    vlim=None, image_cmap="gray", image_label=None, rest=1, regular_tol=0.25, title="", cycle_label=True, axes=None,
 ) -> TrajectoryMovie:
     """Build the animation of tracked parcels moving along their trajectories over the images.
 
@@ -162,7 +162,8 @@ def animate_trajectories(
     color
         A matplotlib color; "speed" for each trajectory's start-to-end speed in the drawn frame (x 1000: km and s ->
         m/s); or an (nset, ...) array of values. Values are colormapped with `cmap` over `clim` (default: 0 to the 98th
-        percentile of the speeds, or the 2nd-98th percentiles of the values), labeled `color_label`.
+        percentile of the speeds, or the 2nd-98th percentiles of the values), labeled `color_label`; `color_extend`
+        ("neither", "min", "max" or "both") marks the ends of that colorbar where values fall outside `clim`.
     head_color
         Fill of the parcel markers, if not that of `color`: a matplotlib color, or "image" for the image's color under
         the parcel at the first step of its trajectory (where it first appears in the movie), in each panel's color
@@ -189,6 +190,9 @@ def animate_trajectories(
         series the parcels would jump on screen. None keeps every set.
     title : str
         Prefix of the frame label (the figure's suptitle).
+    cycle_label : bool
+        End the frame label with the cycle state: the AMV time and the tracking frame, or "image only between tracking
+        cycles". False leaves `title`, the image time and any co-rotation rate.
     axes : list of Axes, optional
         Draw into these (one per panel) instead of a new figure; the layout and any colorbar are then left to you.
     """
@@ -356,7 +360,7 @@ def animate_trajectories(
     mappable = cm.ScalarMappable(norm=norm, cmap=cmap_) if mapped else None
     if mappable is not None and own:
         default = ("Speed" + (" in the co-rotating frame" if omega else "") + " (m s$^{-1}$)") if by_speed else ""
-        fig.colorbar(mappable, ax=axes, shrink=0.8, label=color_label if color_label is not None else default)
+        fig.colorbar(mappable, ax=axes, shrink=0.8, extend=color_extend, label=color_label if color_label is not None else default)
     if image_label is not None and own:
         targets = [(p["im"], p["ax"]) for p in specs] if per_panel else [(specs[0]["im"], axes)]
         for im, where in targets:
@@ -369,9 +373,9 @@ def animate_trajectories(
         if omega:
             mant, expo = f"{omega:.2e}".split("e")
             parts.append(rf"co-rotating at {float(mant):g}$\times$10$^{{{int(expo)}}}$ s$^{{-1}}$")
-        if j is None:
+        if cycle_label and j is None:
             parts.append("image only between tracking cycles")                # about as long as the label below
-        else:
+        elif cycle_label:
             f0, f1 = fi[j, 0], fi[j, -1]
             parts.append(f"AMVs at {_time_label(times, fi[j, ref], short=True)}: tracking frame {k - f0 + 1}/{f1 - f0 + 1}")
         return " | ".join(parts)
