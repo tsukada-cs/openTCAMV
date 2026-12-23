@@ -73,6 +73,10 @@
 
 ### Changed
 
+- **`10_conduct_tracking.py --min_samples` defaults to a quarter of the
+  template's pixels** (rounded up) instead of 1. It matters only with a mask
+  (`--maskvar`): a few visible pixels often correlate by chance. The number used
+  is in the `min_samples` attribute of the output, as before.
 - **Rotation backend: `PIL.Image.rotate(resample=BICUBIC)` ->
   `scipy.ndimage` cubic B-spline.** PIL's "bicubic" is a smoothing
   cubic-convolution kernel, not an interpolating spline: rotating a

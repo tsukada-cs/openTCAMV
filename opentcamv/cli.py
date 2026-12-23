@@ -60,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--maskvar", type=str, help="variable name for creating mask")
     parser.add_argument("--mask_lower_lim", type=float, help="lower limit for mask variable. --maskvar <= --lower_limit will be ignored when scoring")
     parser.add_argument("--mask_upper_lim", type=float, help="upper limit for mask variable. --maskvar >= --upper_limit will be ignored when scoring")
-    parser.add_argument("--min_samples", default=1, type=int, help="minimum number of valid values to calculate score when using mask")
+    parser.add_argument("--min_samples", type=int, help="minimum number of valid values to calculate score when using mask (default: a quarter of the template's pixels, rounded up)")
     parser.add_argument("--out_subimage", action="store_true", help="if output subimages")
     parser.add_argument("--out_score_ary", action="store_true", help="if output score array")
     parser.add_argument("--out_psr", action="store_true", help="if output Peak-To-Sidelobe ratio of the score field")

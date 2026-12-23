@@ -80,6 +80,20 @@ def test_multi_ns_matches_single_ns_runs(runs):
     assert not np.array_equal(score7, score9, equal_nan=True)
 
 
+def test_min_samples_defaults_to_a_quarter_of_the_template(runs):
+    for ns, expected in zip(NS_LIST, (13, 21)):
+        assert xr.open_dataset(runs["multi_rule"].replace("<ns>", str(ns))).attrs["min_samples"] == expected
+        assert xr.open_dataset(runs["single"][ns]).attrs["min_samples"] == expected
+
+
+@pytest.mark.parametrize("extra, expected", [([], 9), (["--min_samples", "30"], 30), (["--min_samples", "1"], 1)])
+def test_min_samples_that_the_tracker_gets(extra, expected):
+    frames = make_uniform_advection_frames(NT, NY, NX, DX, DY, X0, Y0, DT_SEC, 12.0, -6.0, VARNAME)
+    args = opentcamv.cli.args_for_ns(_parse(["--nsx", "7", "--nsy", "5", *extra]), 11)
+    setup = opentcamv.params.TrackingSetup.from_args(args, frames, VARNAME)
+    assert setup.make_tracker().config.min_samples == expected
+
+
 def test_multi_ns_split_omega_writes_one_file_per_pair(runs):
     for ns in NS_LIST:
         multi = xr.open_dataset(runs["multi_rule"].replace("<ns>", str(ns)))

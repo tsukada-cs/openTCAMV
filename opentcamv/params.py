@@ -8,6 +8,7 @@ Sth1)`, which is (first-step, subsequent), not (y, x).
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional
 
@@ -77,6 +78,10 @@ class TrackingSetup:
         else:
             search_velocity = (args.Vs, args.Vs)
 
+        min_samples = args.min_samples
+        if min_samples is None:  # fewer pixels often correlate by chance
+            min_samples = math.ceil(args.nsy * args.nsx / 4)
+
         return cls(
             grid=grid,
             template=(args.nsy, args.nsx),
@@ -90,7 +95,7 @@ class TrackingSetup:
             subgrid=subgrid,
             method=args.method,
             fixed_template=args.use_init_temp,
-            min_samples=args.min_samples,
+            min_samples=min_samples,
             workers=args.workers,
             forward=forward,
             backward=backward,
