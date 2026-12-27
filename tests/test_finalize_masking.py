@@ -12,6 +12,8 @@ the real-data-shaped synthetic fixture's golden output including this fix,
 and test_selector_recovers_spatially_varying_ground_truth, which documents
 one incidental case (that fixture's random cthmax noise pushing a "true"
 candidate just over the threshold at one point/timestep).
+
+`apply_score_threshold` used to keep the candidates at or *below* `--score_th`.
 """
 
 from __future__ import annotations
@@ -24,7 +26,20 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from opentcamv.finalize.masking import apply_score_threshold
+
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "20_finalize_tracking.py"
+
+
+def test_score_threshold_is_a_minimum_for_every_step():
+    score = xr.DataArray(
+        [[0.9, 0.9], [0.9, 0.3], [0.3, 0.9], [0.3, 0.3], [0.5, 0.5]], dims=("candidate", "it_rel_v"), name="score"
+    )
+    flows = xr.Dataset({"score": score, "vx": ("candidate", np.arange(5.0))})
+    for threshold, kept in ((None, [0, 1, 2, 3, 4]), (0.5, [0, 4]), (0.2, [0, 1, 2, 3, 4]), (0.95, [])):
+        out = apply_score_threshold(flows.copy(deep=True), ["vx", "score"], threshold)
+        assert np.flatnonzero(np.isfinite(out["vx"])).tolist() == kept
+        assert np.flatnonzero(np.isfinite(out["score"]).all("it_rel_v")).tolist() == kept
 
 
 def _write_two_omega_candidates(tmp_path, *, ns=7):

@@ -32,12 +32,8 @@ def _write_two_ns_candidates(tmp_path):
     by that shared masking regardless of which ns actually supports the
     point, conflating "F1 fixed" with "F5 fixed".
 
-    NOTE: `--score_th` *keeps* points with `max(score) <= score_th` and
-    *rejects* the rest (`.where(score.max("it_rel_v") <= score_th)`) --
-    inverted from the usual "reject low scores" reading. So candidates are
-    scored *low* (0.3) by default, kept under `--score_th 0.5`; the "make
-    ns=7 invalid at (0,0)" trick is to give it a *high* score (0.9) there
-    instead, pushing it above the threshold and out.)
+    So candidates score 0.9 by default, and ns=7 only 0.3 at (0, 0), which
+    `--score_th 0.5` rejects.)
     """
     ny, nx, nit = 3, 3, 4
     y = np.array([0.0, 1.0, 2.0])
@@ -55,9 +51,9 @@ def _write_two_ns_candidates(tmp_path):
         for omega in omega_strs:
             cthmax = np.full((nit, ny, nx), 5.0)  # always valid; not the mechanism under test here
 
-            score = np.full((nit, ny, nx), 0.3)  # <= --score_th everywhere: valid by default
+            score = np.full((nit, ny, nx), 0.9)  # >= --score_th everywhere: valid by default
             if not rescue_point_valid:
-                score[:, 0, 0] = 0.9  # > --score_th: rejected only for ns=7 at the rescue point
+                score[:, 0, 0] = 0.3  # < --score_th: rejected only for ns=7 at the rescue point
             vx = vx_true.copy()
             vy = vy_true.copy()
 
@@ -126,7 +122,7 @@ def test_larger_ns_rescues_point_invalid_at_smaller_ns(tmp_path):
     assert result.returncode == 0, result.stderr
     ds = xr.open_dataset(out)
 
-    # At (0,0): ns=7 is invalid everywhere (score=0.9 > --score_th 0.5), so
+    # At (0,0): ns=7 is invalid everywhere (score=0.3 < --score_th 0.5), so
     # only ns=9 can supply a valid answer there. If F1's crash were merely
     # papered over (e.g. silently falling back to a single ns) rather than
     # properly fixed, this point would come out NaN; recovering the true

@@ -64,8 +64,9 @@ def validity_mask(
 
 
 def apply_score_threshold(flows_org: xr.Dataset, used_vars: "list[str]", score_th) -> xr.Dataset:
-    if score_th:
-        flows_org[used_vars] = flows_org[used_vars].where(flows_org["score"].max("it_rel_v") <= score_th)
+    """Drop the candidates in which any step scores below `score_th`."""
+    if score_th is not None:
+        flows_org[used_vars] = flows_org[used_vars].where(flows_org["score"].min("it_rel_v") >= score_th)
     return flows_org
 
 

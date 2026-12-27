@@ -70,6 +70,10 @@
    picked out of a `10_` output: with a single `ns`, `assemble_final()`
    squeezed every length-1 dimension, `omega` included. It now squeezes
    `ns` only; multi-Omega input is unaffected.
+6. **`20_finalize_tracking.py --score_th` kept the wrong candidates**
+   (inherited from the original script): those with scores at or *below* the
+   threshold. As its description says, it is now the minimum score. A candidate
+   with a lower score in any of its steps is dropped.
 
 ### Changed
 

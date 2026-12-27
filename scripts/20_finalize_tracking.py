@@ -61,7 +61,7 @@ parser.add_argument("--dIR", type=float, default=2, help="threshold to limit max
 parser.add_argument("--cth", type=str, default="cth", help="cloud top height variable name")
 parser.add_argument("--cthmin", type=float, help="threshold to limit the minimum cloud top height at initial position (in km)")
 parser.add_argument("--cthmax", type=float, help="threshold to limit the maximum cloud top height at initial position (in km)")
-parser.add_argument("--score_th", type=float, help="threshold to limit the minimum score of the candidates")
+parser.add_argument("--score_th", type=float, help="minimum score of the candidates: one with a lower score in any of its steps is dropped")
 parser.add_argument("--out_final_omega", action="store_true", help="output `final_omega` which is the used omega values in final solutions")
 parser.add_argument("--out_final_ns", action="store_true", help="output `final_ns` which is the used ns in final solutions")
 parser.add_argument("--out_final_medians", action="store_true", help="output `final_medians` which is the final median wind speeds")
