@@ -67,7 +67,7 @@ openTCAMV/
 * dask
 * pillow
 * netcdf4
-* pyVTTrac >= 2.2
+* pyVTTrac >= 3.0
 * matplotlib (only for `30_plot_velocity2d.py` and `31_animate_trajectories.py`)
 * ffmpeg (only for `.mp4` movies from `31_animate_trajectories.py`; `.gif` needs nothing extra)
 * cmcrameri (only for Crameri's Scientific colour maps, such as batlow, in `31_animate_trajectories.py --image_cmap`)
@@ -108,19 +108,19 @@ $ python 10_conduct_tracking.py ifn [-s start] [-e end] [-o ofn] [-n ntrac] [--w
 ```
 **Example** (single Omega)
 ```bash
-$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0020 --varname=B03 --ns=7 --ntrac=1 --Sth0=0.7 -o=../sample/2017_Lan_ns7_nt1_test.nc --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
+$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0020 --varname=B03 --ns=7 --ntrac=1 --Sth0=0.68 -o=../sample/2017_Lan_ns7_nt1_test.nc --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
 ```
 **Example** (multiple Omega values, looped over within one process; default output is a single file with an `omega` dimension holding every value)
 ```bash
-$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --varname=B03 --ns=7 --ntrac=1 --Sth0=0.7 -o=../sample/2017_Lan_ns7_nt1.nc --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
+$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --varname=B03 --ns=7 --ntrac=1 --Sth0=0.68 -o=../sample/2017_Lan_ns7_nt1.nc --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
 ```
 **Example** (same, but one file per Omega instead -- `-o` needs an `<omega>` placeholder)
 ```bash
-$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --split_omega --varname=B03 --ns=7 --ntrac=1 --Sth0=0.7 -o='../sample/2017_Lan_ns7_nt1_rot<omega>.nc' --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
+$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --split_omega --varname=B03 --ns=7 --ntrac=1 --Sth0=0.68 -o='../sample/2017_Lan_ns7_nt1_rot<omega>.nc' --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
 ```
 **Example** (multiple `ns` values as well -- one file per `ns`, each holding every Omega as above; `-o` needs an `<ns>` placeholder. The `ns` values run one after another, so peak memory is that of a single-`ns` run)
 ```bash
-$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --varname=B03 --ns 7 9 11 --ntrac=1 --Sth0=0.7 -o='../sample/2017_Lan_ns<ns>_nt1.nc' --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
+$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --varname=B03 --ns 7 9 11 --ntrac=1 --Sth0=0.68 -o='../sample/2017_Lan_ns<ns>_nt1.nc' --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
 ```
 
 #### Command line arguments
@@ -159,8 +159,8 @@ $ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.000
 | --hs               | int   |          | Search range for cloud tracking in pixel count with higher priority over --Vs                                                                                                                        |                             |
 | --Vc               | float | 20.0     | threshold to limit the maximum velocity change between consecutive images                                                                                                                            |                             |
 | --vlim             | float | 120.0    | Threshold to limit the maximum speed (m/s)                                                                                                                                                           |                             |
-| --Sth0             | float | 0.8      | minimum score required for the first-time tracking                                                                                                                                                   |                             |
-| --Sth1             | float | 0.8      | minimum score required for the subsequent tracking                                                                                                                                                   |                             |
+| --Sth0             | float | 0.79     | minimum score (correlation with the best window) required for the first-time tracking                                                                                                                |                             |
+| --Sth1             | float | 0.79     | minimum score (correlation with the best window) required for the subsequent tracking                                                                                                                |                             |
 | --Cth              | float | 3        | minimum contrast to track the template                                                                                                                                                               |                             |
 | --peak_inside_th   | float |          |                                                                                                                                                                                                      |                             |
 | --itstep           | int   | 1        | if >1, skip                                                                                                                                                                                          |                             |

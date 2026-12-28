@@ -10,7 +10,7 @@ Input file: NetCDF file that contains a tracked variable with (time, y, x) dimen
 The x and y dimensions should have "units" attribute with "km".
 
 ## Example usage
-$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --varname=B03 --ns=7 --ntrac=1 --Sth0=0.7 -o='../sample/2017_Lan_ns7_nt1.nc' --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
+$ python 10_conduct_tracking.py ../sample/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --varname=B03 --ns=7 --ntrac=1 --Sth0=0.68 -o='../sample/2017_Lan_ns7_nt1.nc' --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
 
 With multiple --revrot values, the default output is a single file holding
 all Omegas along an `omega` dimension. Pass --split_omega for one file per
@@ -41,7 +41,7 @@ parser = opentcamv.cli.build_parser()
 
 sample_dir = f"{os.path.dirname(__file__)}/../sample"
 test_args = f"{sample_dir}/2017_Lan_aeqd_sample.nc --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 \
-    --ns=7 --ntrac=1 --Sth0=0.7 -o={sample_dir}/2017_Lan_ns7_nt1.nc --varname=B03 \
+    --ns=7 --ntrac=1 --Sth0=0.68 -o={sample_dir}/2017_Lan_ns7_nt1.nc --varname=B03 \
     --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 \
     --record_initpos cth B03 B13 B14 --out_cthmax \
     --Vc=20 --Vd=20 --Td=60 --Vth=5".split()

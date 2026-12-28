@@ -8,6 +8,8 @@ Thi document follows the [Tsukada et al. (2024)](https://doi.org/10.1029/2023JD0
 
 > **v2.0.0 note**: the numbers and figure below were regenerated with openTCAMV v2.0.0 (pyVTTrac v2), using the same `--xint=1 --yint=1 --Vs=10` density as v1's `sample.sh` and the paper. Two things changed the result versus v1: pyVTTrac's cross-correlation scoring was numerically stabilized (v1 could over-estimate scores for high-offset variables like `B03`, occasionally accepting tracks that shouldn't have passed), and `--Vd` — the forward/backward velocity-difference screen — was fixed from a dimensionally-broken comparison that effectively never rejected anything (see the top-level `CHANGELOG.md`). On this sample at this density (`--revrot=0.0000`), 8.8% of the 91x91x48 (x, y, it) grid points end up valid (`--Vd=20`, matching v1's value — `--Vd=30` gives the same 8.8%, confirming `--Vd` isn't the limiting factor at this density; most rejections are low-contrast/no-clear-peak points in cloud-free or low-texture regions, which a dense 1 km grid inevitably includes a lot of). We don't have a same-density v1 run to compare against directly (v1 can no longer be executed — its Julia backend is gone — and the only v1 output on hand when this note was written happened to use a coarser, non-representative `--xint=5 --yint=5 --Vs=40` test grid, at which coverage dropped from 76% to 29-35% depending on `--Vd`); the figure below is the right visual check instead — a coherent cyclonic circulation around the eye, consistent with Tsukada et al. (2024)'s Figure 12.
 
+> **pyVTTrac 3 note**: `--Sth0` was 0.7 in the paper, where the score was the height of a peak fitted to the correlations. Since pyVTTrac 3, it is the correlation itself, which is a little lower. `--Sth0=0.68` gives about as many vectors as 0.7 did (8.9% of the grid points for `--revrot=0.0000`, against 8.8%). The figure below was made with pyVTTrac 2 and `--Sth0=0.7`.
+
 ## Data
 [![Data](https://img.shields.io/badge/Data-2017__Lan__aeqd__sample.nc-darkgreen.svg?logo=github)](https://github.com/tsukada-cs/openTCAMV/releases)  
 The sample data is available on the "Release" page of the openTCAMV GitHub repository. Please download the sample data from the following link:
@@ -83,7 +85,7 @@ Following is an example of how to use this script to conduct cloud tracking for 
 ```bash
 # 1-1 Conduct tracking without rotation
 $ revrot=0.0000
-$ python ../scripts/10_conduct_tracking.py 2017_Lan_aeqd_sample.nc --revrot $revrot --varname=B03 --ns=7 --ntrac=1 --Sth0=0.7 \
+$ python ../scripts/10_conduct_tracking.py 2017_Lan_aeqd_sample.nc --revrot $revrot --varname=B03 --ns=7 --ntrac=1 --Sth0=0.68 \
     -o=2017_Lan_ns7_nt1_rot${revrot}.nc --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 \
     --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
 ```
@@ -104,7 +106,7 @@ $ for it1 in $(seq 0 $it_width $((ntime-1))); do
     it1_4digits=$(printf "%04d" $it1)  # Format it1 to 4 digits
     it2_4digits=$(printf "%04d" $it2)  # Format it2 to 4 digits
 
-    python ../scripts/10_conduct_tracking.py 2017_Lan_aeqd_sample.nc --revrot $revrot --itran=$it1:$it2 --ns=7 --ntrac=1 --Sth0=0.7 \
+    python ../scripts/10_conduct_tracking.py 2017_Lan_aeqd_sample.nc --revrot $revrot --itran=$it1:$it2 --ns=7 --ntrac=1 --Sth0=0.68 \
         -o=2017_Lan_ns7_nt1_rot${revrot}_it${it1_4digits}-${it2_4digits}.nc --varname=B03 --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 \
         --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5 --workers 1 &
     if [ $(jobs | wc -l) -ge $max_process ]; then
@@ -125,7 +127,7 @@ The method of [Tsukada et al. (2024)](https://doi.org/10.1029/2023JD040585) uses
 ```bash
 # 1-3. Conduct tracking, looping over rotation speed within a single process
 $ python ../scripts/10_conduct_tracking.py 2017_Lan_aeqd_sample.nc \
-    --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --ns=7 --ntrac=1 --Sth0=0.7 \
+    --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --ns=7 --ntrac=1 --Sth0=0.68 \
     -o=2017_Lan_ns7_nt1_candidates.nc --varname=B03 --ygran=-45:45 --xgran=-45:45 --xint=1 --yint=1 --traj_int=1 --Vs=10 \
     --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
 ```

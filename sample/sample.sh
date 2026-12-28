@@ -2,7 +2,7 @@
 # Default output is a single file holding all Omega candidates along an
 # `omega` dimension.
 python ../scripts/10_conduct_tracking.py 2017_Lan_aeqd_sample.nc \
-    --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --varname=B03 --ns=7 --ntrac=1 --Sth0=0.7 \
+    --revrot 0.0000 0.0005 0.0010 0.0015 0.0020 0.0025 --varname=B03 --ns=7 --ntrac=1 --Sth0=0.68 \
     -o='2017_Lan_ns7_nt1_candidates.nc' --ygran=-45:45 --xgran=-45:45 --traj_int=1 --Vs=10 \
     --record_initpos cth B03 B13 B14 --out_cthmax --Vc=20 --Vd=20 --Td=60 --Vth=5
 ## To run one Omega per process instead (e.g. for external parallelism),

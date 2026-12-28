@@ -135,3 +135,12 @@ def test_uniform_advection_forward(tmp_path):
 
 def test_uniform_advection_backward(tmp_path):
     _advection_case(tmp_path, "backward", "mean")
+
+
+def test_score_is_a_correlation(tmp_path):
+    """The thresholds are meant for the correlation with the best window, which never exceeds 1.
+    The height of a peak fitted between the pixels, as in pyVTTrac 2, does so in these images."""
+    frames = make_uniform_advection_frames(NT, NY, NX, DX, DY, X0, Y0, DT_SEC, 15.0, -8.0, VARNAME)
+    ds = xr.open_dataset(run_tracking(tmp_path, frames, VARNAME, ["--revrot", "0.0", *COMMON_ARGS]))
+    score = ds["score"].where(ds["vx"].notnull()).values
+    assert 0.9 < np.nanmedian(score) and np.nanmax(score) <= 1.0 + 1e-6

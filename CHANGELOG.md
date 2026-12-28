@@ -77,6 +77,31 @@
 
 ### Changed
 
+- **Requires pyVTTrac >= 3.0, and the thresholds for the score are lower.**
+  In pyVTTrac 3, `score` is the correlation with the best window. Before, it
+  was the height of a peak fitted between the pixels, which is a little higher
+  and could exceed 1. The defaults of `--Sth0` and `--Sth1` are therefore 0.79
+  instead of 0.8, and the sample uses `--Sth0=0.68` instead of 0.7. This gives
+  about as many vectors as before; lower your own thresholds (`20_`'s
+  `--score_th`, too) by 0.01 (`--ns 11`) to 0.02 (`--ns 7`). For the sample
+  (`sample.sh`), the final vectors change as follows:
+
+  | cause | lost | new | another Omega | velocity |
+  | --- | --- | --- | --- | --- |
+  | correlations instead of fitted heights: which pass 0.7 | 1.70% | 0.18% | 0.30% | same |
+  | the same: which Omega scores best | 0.37% | 0.38% | 4.69% | same |
+  | the fitted peak may be tilted | 0.69% | 0.62% | 0.45% | median change 0.29 m/s |
+  | `--Sth0=0.68` | 0.21% | 2.00% | 0.26% | same |
+
+  (Percent of all grid points; there are vectors at 51.9% with pyVTTrac 2 and
+  at 52.1% now.) On images made from the sample's with a known motion, the
+  median error falls from 1.08 to 0.99 m/s, and as many vectors as before are
+  within 3 m/s (81.8%). With a mask, pyVTTrac 2 also accepted peaks next to
+  masked windows, with scores of up to 251, which then won every ranking (3.2%
+  of its matches in the sample with `--maskvar=cth --mask_upper_lim=10`);
+  pyVTTrac 3 rejects them. Do not mix files made with pyVTTrac 2 and 3 in one run
+  of `20_`: it ranks the candidates by their scores. The attribute
+  `pyvttrac_version` tells which one made a file.
 - **`10_conduct_tracking.py --min_samples` defaults to a quarter of the
   template's pixels** (rounded up) instead of 1. It matters only with a mask
   (`--maskvar`): a few visible pixels often correlate by chance. The number used
